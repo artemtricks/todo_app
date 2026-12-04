@@ -1,9 +1,9 @@
-
 from app.repository.category import CategoryRepository
-from sqlalchemy.orm import Session
 from app.schemas.category import CategorySchema
+from sqlalchemy.orm import Session
 
-class CategoryService():
+
+class CategoryService:
     def __init__(self, db: Session) -> None:
         self.db = db
         self.category_repository = CategoryRepository(db)
@@ -12,9 +12,9 @@ class CategoryService():
         categories_orm = self.category_repository.get_all()
         return [CategorySchema.model_validate(category) for category in categories_orm]
 
-    def create(self, name: str) -> CategorySchema:
-        new_category = self.category_repository.create(name=name)
+    def create(self, name: str, description: str) -> CategorySchema:
+        new_category = self.category_repository.create(
+            name=name, description=description
+        )
         self.db.commit()
         return CategorySchema.model_validate(new_category)
-
-    

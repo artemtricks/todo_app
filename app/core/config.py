@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 
-
 @dataclass(frozen=True)
 class Settings:
     DATABASE_URL: str
@@ -11,17 +10,11 @@ class Settings:
     cache_tasks_key: str
 
 
-
-
 def get_setting():
     return Settings(
-            DATABASE_URL = "postgresql+psycopg://postgres:admin@postgres:5432/postgres",
-            allow_origins_url = ["http://localhost:3000"],
-            redis_url="redis://redis:6379/0",
-            cache_ttl_seconds=3600,
-            cache_tasks_key="cache:tasks_list"
-        )
-
-
-
-
+        DATABASE_URL="postgresql+psycopg://postgres:admin@postgres:5432/postgres",
+        allow_origins_url=["http://localhost:3000"],
+        redis_url="redis://redis:6379/0",
+        cache_ttl_seconds=3600,
+        cache_tasks_key="cache:tasks_list",
+    )

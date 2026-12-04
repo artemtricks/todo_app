@@ -6,6 +6,9 @@ class CategorySchema(BaseModel):
 
     id: str
     name: str
+    description: str
+
 
 class CategoryCreateSchema(BaseModel):
     name: str
+    description: str
