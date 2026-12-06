@@ -44,3 +44,5 @@ zope.interface==8.4
 redis==8.1.0
 psycopg[binary]
 alembic
+pytest
+mypy
