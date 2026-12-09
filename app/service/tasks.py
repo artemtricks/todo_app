@@ -1,10 +1,11 @@
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
 from app.cache.redis import RedisCacheBackend
 from app.core.config import get_setting
 from app.repository.category import CategoryRepository
 from app.repository.tasks import TaskRepository
-from app.schemas.task import TaskSchema, TaskUpdateSchema, TaskWithCategorySchema
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
+from app.schemas.task import TaskSchema, TaskUpdateSchema
 
 settings = get_setting()
 
@@ -18,7 +19,7 @@ class TaskService:
             redis_url=settings.redis_url, cache_ttl_seconds=settings.cache_ttl_seconds
         )
 
-    def list_tasks(self) -> list[TaskWithCategorySchema]:
+    def list_tasks(self) -> list[TaskSchema]:
         # 1. Проверить есть ли данные в Redis
         cached_tasks = self.cache.get(settings.cache_tasks_key)
 
@@ -29,7 +30,7 @@ class TaskService:
         tasks_orm = self.task_repository.get_all()
 
         # 3. записываем данные в кэш
-        tasks_read = [TaskWithCategorySchema.model_validate(task) for task in tasks_orm]
+        tasks_read = [TaskSchema.model_validate(task) for task in tasks_orm]
         tasks_for_cache = [task.model_dump() for task in tasks_read]
         self.cache.set(settings.cache_tasks_key, tasks_for_cache)
 
@@ -57,7 +58,7 @@ class TaskService:
         self.db.commit()
         return self.task_repository.delete(delete_task)
 
-    def update_task(self, task_id: str, task_update: TaskUpdateSchema) -> TaskSchema:
+    def update_task(self, task_id: str, payload: TaskUpdateSchema) -> TaskSchema:
         # инвалидация кэша
         self.cache.delete(settings.cache_tasks_key)
 
@@ -66,9 +67,10 @@ class TaskService:
         if not task_for_update:
             raise HTTPException(404, f"Task id {task_id} not found")
 
-        if task_update.title is not None:
-            task_for_update.title = task_update.title
-        if task_update.completed is not None:
-            task_for_update.completed = task_update.completed
+        if payload.title is not None:
+            task_for_update.title = payload.title
+        if payload.completed is not None:
+            task_for_update.completed = payload.completed
         self.db.commit()
+
         return TaskSchema.model_validate(task_for_update)

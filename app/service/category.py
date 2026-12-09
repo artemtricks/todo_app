@@ -1,6 +1,7 @@
+from sqlalchemy.orm import Session
+
 from app.repository.category import CategoryRepository
 from app.schemas.category import CategorySchema
-from sqlalchemy.orm import Session
 
 
 class CategoryService:

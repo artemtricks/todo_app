@@ -1,5 +1,6 @@
-from app.models.tasks import TaskORM
 from sqlalchemy.orm import Session, joinedload
+
+from app.models.tasks import TaskORM
 
 
 class TaskRepository:

@@ -1,7 +1,8 @@
-from app.models.base import Base
-from app.models.category import CategoryORM
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base
+from app.models.category import CategoryORM
 
 
 class TaskORM(Base):
